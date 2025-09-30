@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Max/Min Properties: Parent & Child Relationships</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 36px;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        h2 {
+            color: #4a5568;
+            margin: 40px 0 20px 0;
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h3 {
+            color: #667eea;
+            margin: 30px 0 15px 0;
+            font-size: 22px;
+        }
+
+        p {
+            color: #4a5568;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .key-concept {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 8px;
+        }
+
+        .key-concept-title {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        code {
+            background: #2d3748;
+            color: #68d391;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .demo-section {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 2px solid #e2e8f0;
+        }
+
+        .demo-title {
+            color: #2d3748;
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .parent {
+            border: 3px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            background: #eef2ff;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .parent::before {
+            content: 'PARENT';
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .child {
+            border: 3px solid #10b981;
+            padding: 20px;
+            background: #d1fae5;
+            border-radius: 8px;
+            position: relative;
+            margin-top: 15px;
+        }
+
+        .child::before {
+            content: 'CHILD';
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            background: #10b981;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #68d391;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .comment {
+            color: #9ca3af;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .comparison-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .comparison-card h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .good {
+            border-left: 4px solid #10b981;
+            background: #f0fdf4;
+        }
+
+        .bad {
+            border-left: 4px solid #ef4444;
+            background: #fef2f2;
+        }
+
+        .scenario {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .scenario-title {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .result {
+            background: #fef5e7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .interactive-demo {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .resize-container {
+            border: 2px dashed #667eea;
+            padding: 20px;
+            resize: horizontal;
+            overflow: auto;
+            min-width: 200px;
+            max-width: 100%;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .resize-note {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background: #f7fafc;
+        }
+
+        .highlight {
+            background: #fef5e7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Max/Min Properties: Parent & Child Relationships</h1>
+
+        <div class="key-concept">
+            <div class="key-concept-title">🎯 The Core Concept</div>
+            <p><strong>Max/min properties define boundaries, but the actual size depends on the relationship between parent and child.</strong></p>
+            <p style="margin-bottom: 0;">Think of it like this: The parent is a container, and the child must figure out its size based on:</p>
+            <p style="margin-top: 10px;">
+                1️⃣ Its own max/min constraints<br>
+                2️⃣ The parent's available space<br>
+                3️⃣ Its content size
+            </p>
+        </div>
+
+        <h2>How Max-Width Works with Parent & Child</h2>
+
+        <div class="demo-section">
+            <div class="demo-title">Scenario 1: Child's max-width is SMALLER than parent</div>
+            
+            <div class="code-block">
+<span class="comment">/* Parent */</span>
+.parent {
+  width: 600px;
+}
+
+<span class="comment">/* Child */</span>
+.child {
+  width: 100%;        <span class="comment">/* Wants to fill parent */</span>
+  max-width: 400px;   <span class="comment">/* But limited to 400px */</span>
+}
+            </div>
+
+            <div class="parent" style="width: 600px;">
+                Parent is 600px wide
+                <div class="child" style="width: 100%; max-width: 400px;">
+                    Child is 400px wide (max-width wins!)
+                </div>
+            </div>
+
+            <div class="result">
+                <strong>Result:</strong> Child stops growing at 400px, even though parent is 600px. The max-width constraint prevents it from filling the parent completely.
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <div class="demo-title">Scenario 2: Child's max-width is LARGER than parent</div>
+            
+            <div class="code-block">
+<span class="comment">/* Parent */</span>
+.parent {
+  width: 300px;
+}
+
+<span class="comment">/* Child */</span>
+.child {
+  width: 100%;        <span class="comment">/* Wants to fill parent */</span>
+  max-width: 600px;   <span class="comment">/* Could go up to 600px */</span>
+}
+            </div>
+
+            <div class="parent" style="width: 300px;">
+                Parent is 300px wide
+                <div class="child" style="width: 100%; max-width: 600px;">
+                    Child is 300px wide (parent size wins!)
+                </div>
+            </div>
+
+            <div class="result">
+                <strong>Result:</strong> Child fills the parent at 300px. The max-width of 600px never comes into play because the parent limits it first.
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <div class="demo-title">Scenario 3: No parent width, just child max-width</div>
+            
+            <div class="code-block">
+<span class="comment">/* Parent has no width set */</span>
+.parent {
+  <span class="comment">/* fills available space */</span>
+}
+
+<span class="comment">/* Child */</span>
+.child {
+  width: 100%;        <span class="comment">/* Wants to fill parent */</span>
+  max-width: 400px;   <span class="comment">/* But limited to 400px */</span>
+}
+            </div>
+
+            <div class="parent">
+                Parent fills available space (resize browser to see!)
+                <div class="child" style="width: 100%; max-width: 400px;">
+                    Child is max 400px wide
+                </div>
+            </div>
+
+            <div class="result">
+                <strong>Result:</strong> Child will grow with the parent up to 400px, then stop. This is the most common responsive pattern!
+            </div>
+        </div>
+
+        <h2>How Min-Width Works with Parent & Child</h2>
+
+        <div class="demo-section">
+            <div class="demo-title">Scenario 4: Child's min-width is SMALLER than parent</div>
+            
+            <div class="code-block">
+<span class="comment">/* Parent */</span>
+.parent {
+  width: 500px;
+}
+
+<span class="comment">/* Child */</span>
+.child {
+  width: 50%;         <span class="comment">/* Wants to be half of parent */</span>
+  min-width: 200px;   <span class="comment">/* But at least 200px */</span>
+}
+            </div>
+
+            <div class="parent" style="width: 500px;">
+                Parent is 500px wide
+                <div class="child" style="width: 50%; min-width: 200px;">
+                    Child is 250px wide (50% of 500px = 250px, which is > 200px minimum)
+                </div>
+            </div>
+
+            <div class="result">
+                <strong>Result:</strong> Child is 250px (50% of parent). The min-width doesn't affect it because 250px is already larger than the 200px minimum.
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <div class="demo-title">Scenario 5: Child's min-width is LARGER than its natural size</div>
+            
+            <div class="code-block">
+<span class="comment">/* Parent */</span>
+.parent {
+  width: 300px;
+}
+
+<span class="comment">/* Child */</span>
+.child {
+  width: 50%;         <span class="comment">/* Wants to be half of parent */</span>
+  min-width: 200px;   <span class="comment">/* But at least 200px */</span>
+}
+            </div>
+
+            <div class="parent" style="width: 300px;">
+                Parent is 300px wide
+                <div class="child" style="width: 50%; min-width: 200px;">
+                    Child is 200px wide (50% would be 150px, but min-width forces 200px)
+                </div>
+            </div>
+
+            <div class="result">
+                <strong>Result:</strong> Child is 200px. The 50% width would be 150px, but min-width overrides it to ensure at least 200px.
+            </div>
+        </div>
+
+        <h2>The Size Decision Process</h2>
+
+        <div class="key-concept">
+            <div class="key-concept-title">🧮 How the Browser Calculates Size</div>
+            <p><strong>The browser follows this priority order:</strong></p>
+            <div style="background: white; padding: 20px; border-radius: 8px; margin-top: 15px;">
+                <p style="font-weight: 600; color: #667eea; margin-bottom: 10px;">Step 1: Calculate the "natural" size</p>
+                <p style="margin-bottom: 20px;">Based on width/height properties and parent constraints</p>
+
+                <p style="font-weight: 600; color: #667eea; margin-bottom: 10px;">Step 2: Apply min-width/min-height</p>
+                <p style="margin-bottom: 20px;">If natural size is smaller than minimum, use minimum instead</p>
+
+                <p style="font-weight: 600; color: #667eea; margin-bottom: 10px;">Step 3: Apply max-width/max-height</p>
+                <p style="margin-bottom: 0;">If size (after min) is larger than maximum, cap it at maximum</p>
+            </div>
+        </div>
+
+        <h2>Common Parent-Child Patterns</h2>
+
+        <h3>Pattern 1: Responsive Content Container (Most Common!)</h3>
+
+        <div class="scenario">
+            <div class="scenario-title">✅ Best Practice: Centered Responsive Container</div>
+            <div class="code-block">
+<span class="comment">/* Parent (usually body or main wrapper) */</span>
+.parent {
+  width: 100%;        <span class="comment">/* Full width of viewport */</span>
+}
+
+<span class="comment">/* Child (content container) */</span>
+.child {
+  width: 100%;        <span class="comment">/* Fill parent */</span>
+  max-width: 1200px;  <span class="comment">/* Never wider than 1200px */</span>
+  margin: 0 auto;     <span class="comment">/* Center it */</span>
+  padding: 0 20px;    <span class="comment">/* Breathing room on sides */</span>
+}
+            </div>
+            <p><strong>Why this works:</strong> On large screens, content is capped at 1200px and centered. On small screens, it fills 100% with padding for spacing.</p>
+        </div>
+
+        <h3>Pattern 2: Card Grid with Flexible Items</h3>
+
+        <div class="scenario">
+            <div class="scenario-title">✅ Best Practice: Responsive Grid Items</div>
+            <div class="code-block">
+<span class="comment">/* Parent (grid container) */</span>
+.parent {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+<span class="comment">/* Child (card) */</span>
+.child {
+  min-width: 250px;   <span class="comment">/* Never too narrow */</span>
+  max-width: 400px;   <span class="comment">/* Never too wide */</span>
+}
+            </div>
+            <p><strong>Why this works:</strong> Cards stay between 250-400px, creating a balanced grid that adapts to any screen size.</p>
+        </div>
+
+        <h3>Pattern 3: Button with Minimum Size</h3>
+
+        <div class="scenario">
+            <div class="scenario-title">✅ Best Practice: Flexible Button</div>
+            <div class="code-block">
+<span class="comment">/* Parent doesn't matter */</span>
+
+<span class="comment">/* Child (button) */</span>
+.button {
+  padding: 12px 24px;
+  min-width: 120px;   <span class="comment">/* Prevents tiny buttons */</span>
+}
+            </div>
+            <p><strong>Why this works:</strong> Button text determines width, but it won't become uncomfortably small with short text.</p>
+        </div>
+
+        <h2>Interactive Demo: See It In Action</h2>
+
+        <div class="interactive-demo">
+            <p class="resize-note">👆 Drag the right edge of the container below to resize it</p>
+            
+            <div class="resize-container">
+                <div style="border: 3px solid #667eea; padding: 15px; background: #eef2ff; border-radius: 8px; margin-bottom: 15px;">
+                    <strong>Parent (Resizable)</strong>
+                </div>
+                
+                <div style="border: 3px solid #10b981; padding: 15px; background: #d1fae5; border-radius: 8px; width: 100%; max-width: 400px; margin-bottom: 15px;">
+                    <strong>Child 1:</strong> width: 100%, max-width: 400px<br>
+                    <small>I'll shrink with parent but never exceed 400px</small>
+                </div>
+                
+                <div style="border: 3px solid #f59e0b; padding: 15px; background: #fef5e7; border-radius: 8px; width: 50%; min-width: 200px;">
+                    <strong>Child 2:</strong> width: 50%, min-width: 200px<br>
+                    <small>I'm 50% of parent but at least 200px wide</small>
+                </div>
+            </div>
+        </div>
+
+        <h2>Common Mistakes to Avoid</h2>
+
+        <div class="comparison-grid">
+            <div class="comparison-card bad">
+                <h4>❌ Don't: Fixed width on child</h4>
+                <div class="code-block">
+.parent { width: 100%; }
+.child { width: 800px; }
+                </div>
+                <p><strong>Problem:</strong> Child overflows on small screens, causing horizontal scrolling.</p>
+            </div>
+
+            <div class="comparison-card good">
+                <h4>✅ Do: Max-width on child</h4>
+                <div class="code-block">
+.parent { width: 100%; }
+.child {
+  width: 100%;
+  max-width: 800px;
+}
+                </div>
+                <p><strong>Solution:</strong> Child adapts to parent size, never overflows, capped at 800px.</p>
+            </div>
+
+            <div class="comparison-card bad">
+                <h4>❌ Don't: Conflicting constraints</h4>
+                <div class="code-block">
+.child {
+  min-width: 500px;
+  max-width: 300px;
+}
+                </div>
+                <p><strong>Problem:</strong> Impossible constraint! Min is larger than max. Browser chooses min-width.</p>
+            </div>
+
+            <div class="comparison-card good">
+                <h4>✅ Do: Logical constraints</h4>
+                <div class="code-block">
+.child {
+  min-width: 300px;
+  max-width: 800px;
+}
+                </div>
+                <p><strong>Solution:</strong> Size can range from 300px to 800px - makes sense!</p>
+            </div>
+        </div>
+
+        <h2>Quick Reference Table</h2>
+
+        <table>
+            <tr>
+                <th>Child Property</th>
+                <th>Parent is Large</th>
+                <th>Parent is Small</th>
+            </tr>
+            <tr>
+                <td><code>width: 100%</code></td>
+                <td>Fills parent completely</td>
+                <td>Fills parent completely</td>
+            </tr>
+            <tr>
+                <td><code>width: 100%; max-width: 600px</code></td>
+                <td>Stops at 600px</td>
+                <td>Fills parent (if &lt; 600px)</td>
+            </tr>
+            <tr>
+                <td><code>width: 50%; min-width: 300px</code></td>
+                <td>50% of parent</td>
+                <td>At least 300px (might overflow)</td>
+            </tr>
+            <tr>
+                <td><code>max-width: 400px</code> (no width)</td>
+                <td>Shrinks to content, max 400px</td>
+                <td>Shrinks to content, max 400px</td>
+            </tr>
+        </table>
+
+        <div class="key-concept">
+            <div class="key-concept-title">💡 Key Takeaway</div>
+            <p><strong>Max/min properties create boundaries, but the final size is determined by the relationship between:</strong></p>
+            <p style="margin: 15px 0 0 0;">
+                • <span class="highlight">Parent's available space</span> - The containing element's size<br>
+                • <span class="highlight">Child's constraints</span> - Its max/min/width properties<br>
+                • <span class="highlight">Child's content</span> - What's inside it
+            </p>
+            <p style="margin-top: 20px; font-weight: 600; color: #667eea;">The browser picks the size that satisfies ALL constraints, with min-width/height taking priority over max-width/height!</p>
+        </div>
+    </div>
+</body>
+</html>
